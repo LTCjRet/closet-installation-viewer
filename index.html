@@ -8,7 +8,36 @@ details{margin:1rem 0} summary{cursor:pointer;font-weight:650}
 .sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
 figure{margin:0} figure img{display:block;width:100%;max-height:540px;object-fit:contain;background:#e4e9ee}
 .world-note{max-width:90ch} .legend{line-height:1.65}
-</style><h2>WashTower installation — 6DOF viewer</h2><button onclick="preset(0,0)">Front</button><button onclick="preset(-.35,.35)">3D front</button><button onclick="preset(0,Math.PI/2)">Plan</button><button onclick="preset(Math.PI,0)">Rear</button><button onclick="preset(-Math.PI/2,0)">Right side</button><button onclick="zoom*=1.15;draw()">+</button><button onclick="zoom/=1.15;draw()">−</button><canvas id="c" role="img" aria-label="Interactive closet model with the WashTower on the left and water heater on the right"></canvas>
+
+.dimensions{padding:1rem 1.15rem;margin:.8rem 0;background:#eaf2fc;border:1px solid #9bb9dc;border-radius:10px}
+.dimensions h3{margin:0 0 .65rem;font-size:1.15rem}
+.dimension-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.75rem 1.5rem}
+.dimension-controls label{margin:0}
+.dimension-controls span{display:flex;justify-content:space-between;gap:.7rem;font-weight:600}
+.dimension-controls output{font-variant-numeric:tabular-nums;color:#164d87;white-space:nowrap}
+.dimension-controls input{width:100%;height:28px;margin:.25rem 0 0;accent-color:#225fa0}
+.navigation{display:flex;align-items:center;flex-wrap:wrap;gap:0 .4rem;margin:.3rem 0}
+.navigation p{margin:.35rem .6rem .35rem 0}
+.navigation button{margin:2px 0}
+#mode[aria-pressed="true"]{background:#dbeafe;border-color:#225fa0}
+canvas{cursor:grab} canvas:active{cursor:grabbing}
+.camera-options{background:white;border:1px solid #d5dde7;border-radius:8px;padding:.75rem 1rem}
+</style><h2>WashTower installation — 6DOF viewer</h2><button onclick="preset(0,0)">Front</button><button onclick="preset(-.35,.35)">3D front</button><button onclick="preset(0,Math.PI/2)">Plan</button><button onclick="preset(Math.PI,0)">Rear</button><button onclick="preset(-Math.PI/2,0)">Right side</button><button onclick="zoom*=1.15;draw()">+</button><button onclick="zoom/=1.15;draw()">−</button>
+<section class="dimensions" aria-labelledby="dimension-title">
+<h3 id="dimension-title">Heater dimensions and position</h3>
+<div class="dimension-controls">
+<label for="m"><span>Forward displacement <output id="moveValue" for="m"></output></span>
+<input id="m" type="range" min="0" max="3" step=".25" value="2" oninput="draw()"></label>
+<label for="h"><span>Heater height <output id="heightValue" for="h"></output></span>
+<input id="h" type="range" min="39" max="65" step=".25" value="43.75" oninput="draw()"></label>
+</div>
+</section>
+<div class="navigation">
+<p id="mouse-help">Drag to rotate · Scroll to zoom · Shift-drag to pan</p>
+<button id="mode" type="button" aria-pressed="false" onclick="togglePan()">Pan mode</button>
+<button type="button" onclick="preset(-.35,.35)">Reset view</button>
+</div>
+<canvas id="c" aria-describedby="mouse-help" role="img" aria-label="Interactive closet model with the WashTower on the left and water heater on the right"></canvas>
 <fieldset id="layers"><legend>Plumbing layers</legend>
 <label><input id="plumbing" type="checkbox" checked> Show plumbing</label>
 <label><input id="existing" type="checkbox" checked> Existing heater and fixed plumbing</label>
@@ -17,7 +46,11 @@ figure{margin:0} figure img{display:block;width:100%;max-height:540px;object-fit
 </fieldset>
 <p class="legend"><strong style="color:#a14225">Hot</strong> · <strong style="color:#216395">Cold</strong> · <strong style="color:#875f14">T&amp;P relief discharge</strong> · <strong style="color:#6b4586">Electrical lead</strong> · Gray washer drain/box · Dashed guides to proposed ports</p>
 <p id="plumbingNote" class="world-note">Solid pipe follows visible features in the source photos, with estimated coordinates, diameters and fitting sizes. Open rings mark the visible limits of a run. Dashed lines connect approximate reference points to proposed ports as the heater moves. They provide no routing or clearance prediction.</p>
-<p>Drag to rotate (yaw/pitch), or select Pan and drag to translate. Use the six independent controls below. Positive depth moves the camera toward the model. Dimensions in inches.</p><button id="mode" onclick="pan=!pan;this.textContent=pan?'Mode: Pan':'Mode: Rotate'">Mode: Rotate</button><button onclick="preset(-.35,.35)">Reset all axes</button><div id="axes"></div><label>Heater forward movement <input id="m" type="range" min="0" max="3" step=".25" value="2" oninput="draw()"></label><label>Heater height <input id="h" type="range" min="39" max="65" step=".25" value="43.75" oninput="draw()"></label><div id="stats"></div><p>Orange: estimated existing vertical duct. Green: new outlet and alignment only; fitting geometry unverified. Rear clearance is a planning assumption.</p>
+
+<div id="stats"></div>
+<details class="camera-options"><summary>Advanced camera controls · 6DOF</summary>
+<p>Adjust yaw, pitch, roll, or camera position.</p>
+<div id="axes"></div></details><p>Orange: estimated existing vertical duct. Green: new outlet and alignment only; fitting geometry unverified. Rear clearance is a planning assumption.</p>
 <details><summary>Photo evidence and geometry</summary>
 <p class="world-note">Cumberland_Plumbing(1).pdf, page 2. The overview establishes the front orientation. The top close-up shows a left hot outlet, right cold inlet with an inline red shutoff, center relief valve with a rearward discharge run, and a light-colored electrical lead entering the tank top. The exhaust close-up shows the junction under the washer box on the hot side. The top close-up shows the cold-side junction. The visible wall-side tails, washer box, branch shutoffs and drain standpipe provide fixed references. The black diagonal washer hose is visible in the photos.</p>
 <p class="world-note">The 50½″ closet width comes from the conversation measurement and 20″ is the adopted nominal tank diameter. The appliance and exhaust dimensions, proposed heater footprint, front drain projection and clearance formulas come from the original HTML. Existing piping is drawn at the original heater position from the prior corrected model, which placed its center at x = 37⅝″, 17″ from the rear wall, with a 43¾″ tank height. The photo layer stays at those coordinates. The blue tank is the proposed position, and the port guides follow its displacement and height. Replacement tank port locations are unknown and use the photographed top layout as a reference.</p>
@@ -122,7 +155,14 @@ function drawPlumbing(y,h){
   }
 }
 
-function draw(){sync();W=c.clientWidth;H=c.clientHeight;c.width=W*devicePixelRatio;c.height=H*devicePixelRatio;g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);F=[];L=[];let m=+document.getElementById('m').value,h=+document.getElementById('h').value,y=17+m;face([[0,0,0],[50.5,0,0],[50.5,34,0],[0,34,0]],'#e4e9ee');box(1,3.75,0,27,28.125,74.375,['#aab5c1','#8999aa','#d0d8e0']);box(4,1.5,37,21,2.25,35,['#8797a6','#aab5c1']);for(let z of [18,55]){tube([14.5,31.875,z],[14.5,32.05,z],10,['#adb9c4','#8293a4']);tube([14.5,32.05,z],[14.5,32.12,z],8.2,['#334c63','#48647c'])}tube([39,y,0],[39,y,h],10,['#8db8d9','#6894b6','#b0d0e7']);drawPlumbing(y,h);tube([39,y+10,3],[39,y+12.25,3],.55,['#b29b72']);tube([30.125,7.625,0],[30.125,7.625,39],2,['#c69851','#e1bb81']);tube([28,5.5,40.8125],[29,5.5,40.8125],2,['#459e83','#80c4b0']);line([29,5.5,40.8125],[30.125,7.625,39],'Transition TBD','#25856a');for(let z of [0,77]){line([0,0,z],[50.5,0,z]);line([0,0,z],[0,34,z]);line([50.5,0,z],[50.5,34,z])}for(let x of [0,50.5])for(let Y of [0,34])line([x,Y,0],[x,Y,77]);line([0,34,0],[50.5,34,0],'FRONT / DOORS','#a34a4a');line([0,38,0],[50.5,38,0],'50½″');line([54,0,0],[54,34,0],'34″');line([-4,34,0],[-4,34,74.375],'74⅜″');line([29,y,h+4],[49,y,h+4],'Ø20″');line([39,0,2],[39,7+m,2],(7+m)+'″ rear');line([39,y+12.25,3],[39,33,3],(3.75-m)+'″ door');F.sort((a,b)=>a.d-b.d);for(let f of F){g.beginPath();f.q.forEach((q,i)=>{let v=p(q);i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1])});g.closePath();g.fillStyle=f.col;g.fill()}const labelBoxes=[];for(let l of L){let A=p(l.A),B=p(l.B);g.strokeStyle=l.color;g.lineWidth=l.guide?2:1;
+function togglePan(){
+  pan=!pan;
+  document.getElementById('mode').setAttribute('aria-pressed',pan);
+}
+function draw(){sync();W=c.clientWidth;H=c.clientHeight;c.width=W*devicePixelRatio;c.height=H*devicePixelRatio;g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);F=[];L=[];let m=+document.getElementById('m').value,h=+document.getElementById('h').value,y=17+m;
+document.getElementById('moveValue').textContent=m.toFixed(2)+'″';
+document.getElementById('heightValue').textContent=h.toFixed(2)+'″';
+face([[0,0,0],[50.5,0,0],[50.5,34,0],[0,34,0]],'#e4e9ee');box(1,3.75,0,27,28.125,74.375,['#aab5c1','#8999aa','#d0d8e0']);box(4,1.5,37,21,2.25,35,['#8797a6','#aab5c1']);for(let z of [18,55]){tube([14.5,31.875,z],[14.5,32.05,z],10,['#adb9c4','#8293a4']);tube([14.5,32.05,z],[14.5,32.12,z],8.2,['#334c63','#48647c'])}tube([39,y,0],[39,y,h],10,['#8db8d9','#6894b6','#b0d0e7']);drawPlumbing(y,h);tube([39,y+10,3],[39,y+12.25,3],.55,['#b29b72']);tube([30.125,7.625,0],[30.125,7.625,39],2,['#c69851','#e1bb81']);tube([28,5.5,40.8125],[29,5.5,40.8125],2,['#459e83','#80c4b0']);line([29,5.5,40.8125],[30.125,7.625,39],'Transition TBD','#25856a');for(let z of [0,77]){line([0,0,z],[50.5,0,z]);line([0,0,z],[0,34,z]);line([50.5,0,z],[50.5,34,z])}for(let x of [0,50.5])for(let Y of [0,34])line([x,Y,0],[x,Y,77]);line([0,34,0],[50.5,34,0],'FRONT / DOORS','#a34a4a');line([0,38,0],[50.5,38,0],'50½″');line([54,0,0],[54,34,0],'34″');line([-4,34,0],[-4,34,74.375],'74⅜″');line([29,y,h+4],[49,y,h+4],'Ø20″');line([39,0,2],[39,7+m,2],(7+m)+'″ rear');line([39,y+12.25,3],[39,33,3],(3.75-m)+'″ door');F.sort((a,b)=>a.d-b.d);for(let f of F){g.beginPath();f.q.forEach((q,i)=>{let v=p(q);i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1])});g.closePath();g.fillStyle=f.col;g.fill()}const labelBoxes=[];for(let l of L){let A=p(l.A),B=p(l.B);g.strokeStyle=l.color;g.lineWidth=l.guide?2:1;
 g.setLineDash(l.dash?[5,4]:[]);g.beginPath();
 if(l.marker){g.arc(A[0],A[1],3.5,0,2*Math.PI);}
 else{g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);}
@@ -140,5 +180,5 @@ if(Math.abs(left+width/2-x)>6||Math.abs(top+10-y)>6){
 }
 g.fillStyle='#ffffffef';g.fillRect(left,top,width,16);
 g.fillStyle=l.color;g.textAlign='center';g.fillText(l.t,left+width/2,top+12)}}document.getElementById('stats').textContent=`Forward move: ${m}″ | Heater height: ${h}″ | Door clearance: ${(3.75-m).toFixed(2)}″ | Estimated vertical duct clearance: ${(Math.hypot(8.875,y-7.625)-12).toFixed(2)}″ | Side gaps: 1″ / 1″ / 1½″ | Exhaust offset: 2⅛″ | LG rear hump gap: 1½″`}
-const controls=[['Yaw','a',-180,180,1],['Pitch','e',-90,90,1],['Roll','roll',-180,180,1],['Translate X','tx',-40,40,.5],['Translate Y','ty',-40,40,.5],['Translate Z','tz',-100,65,1]];const get=k=>({a:a*180/Math.PI,e:e*180/Math.PI,roll:roll*180/Math.PI,tx,ty,tz})[k];function set(k,v){if(k==='a')a=v*Math.PI/180;if(k==='e')e=v*Math.PI/180;if(k==='roll')roll=v*Math.PI/180;if(k==='tx')tx=v;if(k==='ty')ty=v;if(k==='tz')tz=v;draw()}for(let [name,k,min,max,step] of controls){let l=document.createElement('label');l.innerHTML=name+' <output id="o'+k+'"></output> <input id="i'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'">';document.getElementById('axes').append(l);document.getElementById('i'+k).oninput=ev=>set(k,+ev.target.value)}function sync(){for(let [name,k] of controls){document.getElementById('i'+k).value=get(k);document.getElementById('o'+k).textContent=get(k).toFixed(1)+( ['a','e','roll'].includes(k)?'°':'″')}}c.onpointerdown=v=>{drag=[v.clientX,v.clientY];c.setPointerCapture(v.pointerId)};c.onpointermove=v=>{if(drag){if(pan){tx=Math.max(-40,Math.min(40,tx-(v.clientX-drag[0])/4));ty=Math.max(-40,Math.min(40,ty+(v.clientY-drag[1])/4))}else{a=((a+(v.clientX-drag[0])*.01+Math.PI*3)%(Math.PI*2))-Math.PI;e=Math.max(-Math.PI/2,Math.min(Math.PI/2,e+(v.clientY-drag[1])*.01));}drag=[v.clientX,v.clientY];draw()}};c.onpointerup=c.onpointercancel=()=>drag=null;c.addEventListener("wheel",ev=>{ev.preventDefault();tz=Math.max(-100,Math.min(65,tz-ev.deltaY*.08));draw()},{passive:false});for(const id of ['plumbing','existing','proposal','labels']) checkbox(id).addEventListener('change',draw);
+const controls=[['Yaw','a',-180,180,1],['Pitch','e',-90,90,1],['Roll','roll',-180,180,1],['Translate X','tx',-40,40,.5],['Translate Y','ty',-40,40,.5],['Translate Z','tz',-100,65,1]];const get=k=>({a:a*180/Math.PI,e:e*180/Math.PI,roll:roll*180/Math.PI,tx,ty,tz})[k];function set(k,v){if(k==='a')a=v*Math.PI/180;if(k==='e')e=v*Math.PI/180;if(k==='roll')roll=v*Math.PI/180;if(k==='tx')tx=v;if(k==='ty')ty=v;if(k==='tz')tz=v;draw()}for(let [name,k,min,max,step] of controls){let l=document.createElement('label');l.innerHTML=name+' <output id="o'+k+'"></output> <input id="i'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'">';document.getElementById('axes').append(l);document.getElementById('i'+k).oninput=ev=>set(k,+ev.target.value)}function sync(){for(let [name,k] of controls){document.getElementById('i'+k).value=get(k);document.getElementById('o'+k).textContent=get(k).toFixed(1)+( ['a','e','roll'].includes(k)?'°':'″')}}c.onpointerdown=v=>{drag=[v.clientX,v.clientY];c.setPointerCapture(v.pointerId)};c.onpointermove=v=>{if(drag){if(pan||v.shiftKey){tx=Math.max(-40,Math.min(40,tx-(v.clientX-drag[0])/4));ty=Math.max(-40,Math.min(40,ty+(v.clientY-drag[1])/4))}else{a=((a+(v.clientX-drag[0])*.01+Math.PI*3)%(Math.PI*2))-Math.PI;e=Math.max(-Math.PI/2,Math.min(Math.PI/2,e+(v.clientY-drag[1])*.01));}drag=[v.clientX,v.clientY];draw()}};c.onpointerup=c.onpointercancel=()=>drag=null;c.addEventListener("wheel",ev=>{ev.preventDefault();tz=Math.max(-100,Math.min(65,tz-ev.deltaY*.08));draw()},{passive:false});for(const id of ['plumbing','existing','proposal','labels']) checkbox(id).addEventListener('change',draw);
 window.onresize=draw;draw();</script></html>

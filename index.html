@@ -10,6 +10,7 @@ figure{margin:0} figure img{display:block;width:100%;max-height:540px;object-fit
 .world-note{max-width:90ch} .legend{line-height:1.65}
 
 .dimensions{padding:1rem 1.15rem;margin:.8rem 0;background:#eaf2fc;border:1px solid #9bb9dc;border-radius:10px}
+.dimensions small{display:block;margin-top:.45rem;color:#42566c}
 .dimensions h3{margin:0 0 .65rem;font-size:1.15rem}
 .dimension-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.75rem 1.5rem}
 .dimension-controls label{margin:0}
@@ -28,9 +29,12 @@ canvas{cursor:grab} canvas:active{cursor:grabbing}
 <div class="dimension-controls">
 <label for="m"><span>Forward displacement <output id="moveValue" for="m"></output></span>
 <input id="m" type="range" min="0" max="3" step=".25" value="2" oninput="draw()"></label>
+<label for="side"><span>Side displacement <output id="sideValue" for="side"></output></span>
+<input id="side" type="range" min="-1" max="1.5" step=".125" value="0" oninput="draw()" aria-describedby="side-help"></label>
 <label for="h"><span>Heater height <output id="heightValue" for="h"></output></span>
 <input id="h" type="range" min="39" max="65" step=".25" value="43.75" oninput="draw()"></label>
 </div>
+<small id="side-help">Side displacement is relative to the proposed heater position, as seen from the front of the closet.</small>
 </section>
 <div class="navigation">
 <p id="mouse-help">Drag to rotate · Scroll to zoom · Shift-drag to pan</p>
@@ -220,7 +224,7 @@ function markValve(point,side){
   box(point[0]-.46,point[1]-.36,point[2]-.48,.92,.72,.96,pipeColors.fitting);
   box(point[0]+side*.61-.34,point[1]-.22,point[2]-.22,.68,.44,.44,['#a92e29','#cb533a']);
 }
-function drawPlumbing(y,h){
+function drawPlumbing(heaterX,y,h){
   if(!ok('plumbing')) return;
   const existing=ok('existing'), proposal=ok('proposal');
 
@@ -269,11 +273,11 @@ function drawPlumbing(y,h){
   if(proposal){
     for(const [kind,start] of Object.entries(endpoint)){
       const color=pipeColors[kind][0];
-      const end=offset([39,y,h],ports[kind]);
+      const end=offset([heaterX,y,h],ports[kind]);
       tube(end,offset(end,[0,0,.65]),.5,pipeColors[kind]);
       L.push({A:start,B:offset(end,[0,0,.65]),t:'',color,dash:true,guide:true});
     }
-    note([39,y+3,h+2.2],'Proposed heater ports','#243f57');
+    note([heaterX,y+3,h+2.2],'Proposed heater ports','#243f57');
   }
 }
 
@@ -298,7 +302,7 @@ function inchFraction(value){
 }
 const existingDuctX=30.125;
 const existingDuctRadius=2;
-const heaterX=39, heaterRadius=10;
+const nominalHeaterX=39, heaterRadius=10;
 const washTowerLeft=1, washTowerWidth=27, washTowerDepth=28.125;
 const closetRight=50.5, doorPlane=33, heaterDrainProjection=2.25;
 const rearHumpProjection=2.25;
@@ -306,7 +310,7 @@ const rearHumpProjection=2.25;
 function clearance(label,value,A,B){
   L.push({A,B,t:label+' '+value,color:'#21576b',dash:true,clearance:true});
 }
-function drawClearances(y,h){
+function drawClearances(heaterX,y,h){
   const ductDistance=Math.hypot(heaterX-existingDuctX,y-existingDuctY);
   const doorGap=doorPlane-y-heaterRadius-heaterDrainProjection;
   const ductGap=ductDistance-heaterRadius-existingDuctRadius;
@@ -378,9 +382,14 @@ function drawOriginalAppliances(){
 function draw(){sync();W=c.clientWidth;H=c.clientHeight;const pixelWidth=Math.round(W*devicePixelRatio), pixelHeight=Math.round(H*devicePixelRatio);
 if(c.width!==pixelWidth||c.height!==pixelHeight){c.width=pixelWidth;c.height=pixelHeight;}
 fitDefaultView();g.clearRect(0,0,W,H);g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);F=[];L=[];let m=+document.getElementById('m').value,h=+document.getElementById('h').value,y=17+m;
+const side=+checkbox("side").value;
+const heaterX=nominalHeaterX+side;
+const sideText=side===0?'0″':inchFraction(Math.abs(side))+(side<0?' left':' right');
+checkbox("sideValue").textContent=sideText;
+checkbox("side").setAttribute("aria-valuetext",sideText);
 document.getElementById('moveValue').textContent=m.toFixed(2)+'″';
 document.getElementById('heightValue').textContent=h.toFixed(2)+'″';
-face([[0,0,0],[50.5,0,0],[50.5,34,0],[0,34,0]],'#e4e9ee');box(washTowerLeft,dryerRearY,0,washTowerWidth,washTowerDepth,74.375,['#aab5c1','#8999aa','#d0d8e0']);box(4,1.5,37,21,2.25,35,['#8797a6','#aab5c1']);for(let z of [18,55]){tube([14.5,31.875,z],[14.5,32.05,z],10,['#adb9c4','#8293a4']);tube([14.5,32.05,z],[14.5,32.12,z],8.2,['#334c63','#48647c'])}tube([heaterX,y,0],[heaterX,y,h],heaterRadius,['#8db8d9','#6894b6','#b0d0e7']);drawPlumbing(y,h);tube([heaterX,y+heaterRadius,3],[heaterX,y+heaterRadius+heaterDrainProjection,3],.55,['#b29b72']);tube([existingDuctX,existingDuctY,0],[existingDuctX,existingDuctY,39],existingDuctRadius,['#c69851','#e1bb81']);tube([28,sideVentY,40.8125],[29,sideVentY,40.8125],2,['#459e83','#80c4b0']);line([29,sideVentY,40.8125],[30.125,existingDuctY,39],'Transition TBD','#25856a');L.at(-1).dash=true;for(let z of [0,77]){line([0,0,z],[50.5,0,z],'','#34465a',true);line([0,0,z],[0,34,z],'','#34465a',true);line([50.5,0,z],[50.5,34,z],'','#34465a',true)}for(let x of [0,50.5])for(let Y of [0,34])line([x,Y,0],[x,Y,77],'','#34465a',true);line([0,34,0],[50.5,34,0],'FRONT / DOORS','#a34a4a');line([0,38,0],[50.5,38,0],'50½″');line([54,0,0],[54,34,0],'34″');line([-4,34,0],[-4,34,74.375],'74⅜″');line([29,y,h+4],[49,y,h+4],'Ø20″');drawOriginalAppliances();const gaps=drawClearances(y,h);const depthRendered=drawSolids();
+face([[0,0,0],[50.5,0,0],[50.5,34,0],[0,34,0]],'#e4e9ee');box(washTowerLeft,dryerRearY,0,washTowerWidth,washTowerDepth,74.375,['#aab5c1','#8999aa','#d0d8e0']);box(4,1.5,37,21,2.25,35,['#8797a6','#aab5c1']);for(let z of [18,55]){tube([14.5,31.875,z],[14.5,32.05,z],10,['#adb9c4','#8293a4']);tube([14.5,32.05,z],[14.5,32.12,z],8.2,['#334c63','#48647c'])}tube([heaterX,y,0],[heaterX,y,h],heaterRadius,['#8db8d9','#6894b6','#b0d0e7']);drawPlumbing(heaterX,y,h);tube([heaterX,y+heaterRadius,3],[heaterX,y+heaterRadius+heaterDrainProjection,3],.55,['#b29b72']);tube([existingDuctX,existingDuctY,0],[existingDuctX,existingDuctY,39],existingDuctRadius,['#c69851','#e1bb81']);tube([28,sideVentY,40.8125],[29,sideVentY,40.8125],2,['#459e83','#80c4b0']);line([29,sideVentY,40.8125],[30.125,existingDuctY,39],'Transition TBD','#25856a');L.at(-1).dash=true;for(let z of [0,77]){line([0,0,z],[50.5,0,z],'','#34465a',true);line([0,0,z],[0,34,z],'','#34465a',true);line([50.5,0,z],[50.5,34,z],'','#34465a',true)}for(let x of [0,50.5])for(let Y of [0,34])line([x,Y,0],[x,Y,77],'','#34465a',true);line([0,34,0],[50.5,34,0],'FRONT / DOORS','#a34a4a');line([0,38,0],[50.5,38,0],'50½″');line([54,0,0],[54,34,0],'34″');line([-4,34,0],[-4,34,74.375],'74⅜″');line([heaterX-heaterRadius,y,h+4],[heaterX+heaterRadius,y,h+4],'Ø20″');drawOriginalAppliances();const gaps=drawClearances(heaterX,y,h);const depthRendered=drawSolids();
 const labelBoxes=[];
 for(const l of L){
   if(l.physical&&depthRendered) continue;
